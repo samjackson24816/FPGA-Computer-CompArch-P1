@@ -28,4 +28,3 @@ jobs:
         with:
           name: alu-waveform
           path: alu.vcd
-```
