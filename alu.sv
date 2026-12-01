@@ -18,7 +18,7 @@ module alu (
     assign shift_amt = in_alu2[4:0]; // five bits of in2 as the shift amount
 
     always_comb begin
-        case (op)
+        case (op_alu)
             4'b0000: out_alu = in_alu1 + in_alu2; // add
             4'b1000: out_alu = in_alu1 - in_alu2; //subtract
             4'b0001: out_alu = in_alu1 << shift_amt; // shift to the left

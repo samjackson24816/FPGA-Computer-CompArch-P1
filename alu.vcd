@@ -1,0 +1,60 @@
+$date
+	Tue Dec  1 14:27:10 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1s
+$end
+$scope module alu_tb $end
+$var wire 32 ! out_alu [31:0] $end
+$var reg 32 " in_alu1 [31:0] $end
+$var reg 32 # in_alu2 [31:0] $end
+$var reg 4 $ op_alu [3:0] $end
+$var integer 32 % failures [31:0] $end
+$var integer 32 & tests [31:0] $end
+$scope module alu $end
+$var wire 32 ' in1_signed [31:0] $end
+$var wire 32 ( in2_signed [31:0] $end
+$var wire 32 ) in_alu1 [31:0] $end
+$var wire 32 * in_alu2 [31:0] $end
+$var wire 4 + op_alu [3:0] $end
+$var wire 5 , shift_amt [4:0] $end
+$var reg 32 - out_alu [31:0] $end
+$upscope $end
+$scope task check $end
+$var reg 8 . expected [7:0] $end
+$var reg 8 / in1 [7:0] $end
+$var reg 8 0 in2 [7:0] $end
+$var reg 8 1 op [7:0] $end
+$upscope $end
+$scope task report_end $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+b0 1
+b1 0
+b1 /
+b10 .
+b10 -
+b1 ,
+b0 +
+b1 *
+b1 )
+b1 (
+b1 '
+b0 &
+b0 %
+b0 $
+b1 #
+b1 "
+b10 !
+$end
+#1
+b1 &
