@@ -1,6 +1,3 @@
-
-
-
 `include "alu.sv"
 
 module alu_tb;
@@ -9,12 +6,10 @@ module alu_tb;
     logic [3:0] op_alu;
     logic [31:0] out_alu;
 
-
     int tests = 0;
     int failures = 0;
 
     alu alu (.in_alu1(in_alu1), .in_alu2(in_alu2), .op_alu(op_alu), .out_alu(out_alu));
-
 
     task check(input string name, input logic [7:0] in1, input logic [7:0] in2, input logic [7:0] op, input logic [7:0] expected);
         in_alu1 = in1;
@@ -29,7 +24,9 @@ module alu_tb;
             $display("Fail %s: in1=%h in2=%h expected=%h got=%h", name, in1, in2, op_alu, expected);
         end
 
+
     endtask
+
 
     task report_end;
         $display("\n\n");
@@ -61,14 +58,4 @@ module alu_tb;
         report_end();
     end
 
-
-
 endmodule
-    
-
-
-
-
-
-    
-    

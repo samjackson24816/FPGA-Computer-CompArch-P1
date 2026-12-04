@@ -41,7 +41,6 @@ module control_unit (
 
 
     // Bit 5 of funct7 (instruction bit 30) selects the alternate version of an operation:
-    // sub instead of add, and arithmetic shift (sra/srai) instead of logical shift (srl/srli)
     assign funct7_bit5 = instruction[30];
 
 
