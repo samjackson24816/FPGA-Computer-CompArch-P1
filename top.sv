@@ -1,137 +1,136 @@
+// Top level module to connect all processor modules together.
+
+`include "control_selects.sv"
 `include "memory.sv"
+`include "alu.sv"
+`include "register_file.sv"
+`include "imm_gen.sv"
+`include "program_counter.sv"
+`include "control_unit.sv"
 
 module top (
-    input logic clk, 
-    output logic LED, 
-    output logic RGB_R, 
-    output logic RGB_G, 
-    output logic RGB_B
+    input logic clk
 );
 
-    localparam [3:0] INIT       = 4'd0;
-    localparam [3:0] RED        = 4'd1;
-    localparam [3:0] YELLOW     = 4'd2;
-    localparam [3:0] GREEN      = 4'd3;
-    localparam [3:0] CYAN       = 4'd4;
-    localparam [3:0] BLUE       = 4'd5;
-    localparam [3:0] MAGENTA    = 4'd6;
+    import control_selects::*; // Import constants defined in control_selects
 
-    localparam [21:0] STATE_DWELL_CYCLES = 22'd3000000;
-
-    logic [2:0] funct3 = 3'b010;
-    logic dmem_wren = 1'b0;
-    logic [31:0] dmem_address = 31'd0;
-    logic [31:0] dmem_data_in = 31'd0;
+    // Signal declarations
+    logic [31:0] pc, pc_plus_4;
+    logic [31:0] instruction;
+    logic [31:0] imm;
+    logic [31:0] rs1_data, rs2_data, rd_data;
+    logic [31:0] alu_a, alu_b, alu_result;
     logic [31:0] dmem_data_out;
-    logic [31:0] imem_address = 31'h1000;
-    logic [31:0] imem_data_out;
 
-    logic reset;
-    logic led;
-    logic red;
-    logic green;
-    logic blue;
+    // Control signals
+    logic [3:0]  alu_op;
+    logic [1:0]  alu_a_select, writeback_select, pc_select;
+    logic        alu_b_select, register_write, memory_write, alu_zero;
+    logic [2:0]  memory_funct3;
 
-    logic [3:0] state = INIT;
-    logic [21:0] count = 22'd0;
+    // reset signals
+    logic mem_reset; // memory module output, hard-wired to 1
+    logic reset; // Reset signal used by our CPU modules
 
-    always_ff @(negedge clk) begin
-        imem_address <= imem_address + 1;
-    end
+    assign reset = ~mem_reset; // active-high reset for the CPU is inverted to not hold CPU in reset
 
-    always_ff @(negedge clk) begin
-        case (state)
-            INIT: begin
-                dmem_address <= 32'hFFFFFFFC;
-                dmem_data_in <= 32'hFFFF0000;
-                dmem_wren <= 1'b1;
-                count <= STATE_DWELL_CYCLES;
-                state <= RED;
-            end
-            RED: begin
-                if (count > 22'd0) begin
-                    count <= count - 1;
-                end
-                else begin
-                    dmem_data_in <= 32'hFFFFFF00;
-                    count <= STATE_DWELL_CYCLES;
-                    state <= YELLOW;
-                end
-            end
-            YELLOW: begin
-                if (count > 22'd0) begin
-                    count <= count - 1;
-                end
-                else begin
-                    dmem_data_in <= 32'hFF00FF00;
-                    count <= STATE_DWELL_CYCLES;
-                    state <= GREEN;
-                end
-            end
-            GREEN: begin
-                if (count > 22'd0) begin
-                    count <= count - 1;
-                end
-                else begin
-                    dmem_data_in <= 32'h0000FFFF;
-                    count <= STATE_DWELL_CYCLES;
-                    state <= CYAN;
-                end
-            end
-            CYAN: begin
-                if (count > 22'd0) begin
-                    count <= count - 1;
-                end
-                else begin
-                    dmem_data_in <= 32'h000000FF;
-                    count <= STATE_DWELL_CYCLES;
-                    state <= BLUE;
-                end
-            end
-            BLUE: begin
-                if (count > 22'd0) begin
-                    count <= count - 1;
-                end
-                else begin
-                    dmem_data_in <= 32'h00FF00FF;
-                    count <= STATE_DWELL_CYCLES;
-                    state <= MAGENTA;
-                end
-            end
-            MAGENTA: begin
-                if (count > 22'd0) begin
-                    count <= count - 1;
-                end
-                else begin
-                    dmem_data_in <= 32'hFFFF0000;
-                    count <= STATE_DWELL_CYCLES;
-                    state <= RED;
-                end
-            end
+    // compare the ALU result against 0. IF result is 0 , alu_zero becomes 1, otherwise it's 0
+    // Control unit cna use t his signal for branch decisions. 
+    // Ex.) subtracting two equal numbers -> 0, which can be used to detect whether two registers are equal.
+    assign alu_zero = (alu_result == 32'd0);
+
+    // Module to store current PC and calculates PC+4
+    program_counter u_pc (
+        .clk        (clk),
+        .reset      (reset),
+        .pc_select  (pc_select),
+        .alu_result (alu_result),
+        .pc         (pc),
+        .pc_plus_4  (pc_plus_4)
+    );
+
+    // Examine current instr and controls other parts of processor
+    control_unit u_ctrl (
+        .clk              (clk),
+        .reset            (reset),
+        .instruction      (instruction),
+        .alu_zero         (alu_zero),
+        .alu_op           (alu_op),
+        .alu_a_select     (alu_a_select),
+        .alu_b_select     (alu_b_select),
+        .register_write   (register_write),
+        .writeback_select (writeback_select),
+        .memory_write     (memory_write),
+        .memory_funct3    (memory_funct3),
+        .pc_select        (pc_select)
+    );
+
+    // Look at instruction opcode and extract the immediate using correct RISCV instr format
+    imm_gen u_imm (
+        .instruction (instruction),
+        .imm_out     (imm)
+    );
+
+    // contains 32 registers, read two at once and write to one
+    regfile u_rf (
+        .clk      (clk),
+        .we       (register_write),
+        .rs1_addr (instruction[19:15]),
+        .rs2_addr (instruction[24:20]),
+        .rd_addr  (instruction[11:7]),
+        .rd_data  (rd_data),
+        .rs1_data (rs1_data),
+        .rs2_data (rs2_data)
+    );
+
+    // ALU input muxes
+    always_comb begin
+        case (alu_a_select) // check which source the control unit selected
+            ALU_A_PC:   alu_a = pc;
+            ALU_A_ZERO: alu_a = 32'd0;
+            default:    alu_a = rs1_data;
         endcase
     end
 
-    memory #(
-        .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
-    ) u1 (
-        .clk            (clk), 
-        .funct3         (funct3), 
-        .dmem_wren      (dmem_wren), 
-        .dmem_address   (dmem_address), 
-        .dmem_data_in   (dmem_data_in), 
-        .imem_address   (imem_address), 
-        .imem_data_out  (imem_data_out), 
-        .dmem_data_out  (dmem_data_out), 
-        .reset          (reset), 
-        .led            (led), 
-        .red            (red), 
-        .green          (green), 
-        .blue           (blue)
+    // Select ALu's second input. if alu_b_select says to use imm, send imm to ALU
+    // Otherwise, send the value read from the second source register
+    assign alu_b = (alu_b_select == ALU_B_IMMEDIATE) ? imm : rs2_data;
+
+    // perform the arithmetic or logical operation selected
+    alu u_alu (
+        .in_alu1 (alu_a),
+        .in_alu2 (alu_b),
+        .op_alu  (alu_op),
+        .out_alu (alu_result)
     );
 
-    assign LED = ~led;
-    assign RGB_R = ~red;
-    assign RGB_G = ~green;
-    assign RGB_B = ~blue;
+    // Register write-back mux
+    // This MUX chooses what value should be written into the destination register rd
+    always_comb begin
+        case (writeback_select)
+            WRITEBACK_MEMORY_DATA: rd_data = dmem_data_out;
+            WRITEBACK_PC_PLUS_4:   rd_data = pc_plus_4;
+            default:               rd_data = alu_result;
+        endcase
+    end
+
+    // Contains separate instruction and data memory interfaces
+    memory #(
+        .IMEM_INIT_FILE_PREFIX ("rv32i_test") // choosing which initialization files to load
+    ) u_mem (
+        .clk           (clk),
+        .funct3        (memory_funct3),
+        .dmem_wren     (memory_write),
+        .dmem_address  (alu_result),
+        .dmem_data_in  (rs2_data),
+        .imem_address  (pc),
+        .imem_data_out (instruction),
+        .dmem_data_out (dmem_data_out),
+        .reset         (mem_reset),
+        .led           (),
+        .red           (),
+        .green         (),
+        .blue          ()
+    );
 
 endmodule
