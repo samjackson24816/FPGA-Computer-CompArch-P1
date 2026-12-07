@@ -8,7 +8,9 @@
 `include "program_counter.sv"
 `include "control_unit.sv"
 
-module top (
+module top #(
+    parameter IMEM_PREFIX = "rv32i_test"      // instruction memory image: <prefix>0.txt ... <prefix>3.txt
+    )(
     input logic clk
 );
 

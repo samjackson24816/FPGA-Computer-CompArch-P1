@@ -1,44 +1,98 @@
-    lui x1, 0xFEDCC         # pc = 0x00, x1 = 0xFEDCC000
-    addi x1, x1, 0xA98      # pc = 0x04, x1 = 0xFEDCBA98
-    srli x2, x1, 4          # pc = 0x08, x2 = 0x0FEDCBA9
-    srai x3, x1, 4          # pc = 0x0C, x3 = 0xFFEDCBA9
-    xori x4, x3, -1         # pc = 0x10, x4 = 0x00123456
-    addi x5, x0, 2          # pc = 0x14, x5 = 0x00000002
-    add x6, x5, x4          # pc = 0x18, x6 = 0x00123458
-    sub x7, x6, x4          # pc = 0x1C, x7 = 0x00000002
-    sll x8, x4, x5          # pc = 0x20, x8 = 0x0048D158
-    ori x9, x8, 7           # pc = 0x24, x9 = 0x0048D15F
-    auipc x10, 0x12345      # pc = 0x28, x10 = 0x12345028
-    slt x11, x3, x4         # pc = 0x2C, x11 = 0x00000001
-    sltu x12, x3, x4        # pc = 0x30, x12 = 0x00000000
-    jal x13, 0x28           # pc = 0x34, x13 = 0x00000038
-    addi x15, x0, 10        # pc = 0x38, x15 = 0x0000000A
-    beq x15, x0, 12         # pc = 0x3C
-    addi x15, x15, -1       # pc = 0x40
-    jal x16, -8             # pc = 0x44, x16 = 0x00000048
-    bltu x3, x4, 8          # pc = 0x48
-    blt x3, x4, 20          # pc = 0x4C
-                            # pc = 0x50
-                            # pc = 0x54
-                            # pc = 0x58
-    jalr x14, 0(x13)        # pc = 0x5C, x14 = 0x00000060
-    addi x17, x0, 0xC0      # pc = 0x60, x17 = 0x000000C0
-    sb x17, -4(x0)          # pc = 0x64
-    sb x17, -3(x0)          # pc = 0x68
-    sb x17, -2(x0)          # pc = 0x6C
-    sb x17, -1(x0)          # pc = 0x70
-    lw x18, -4(x0)          # pc = 0x70, x18 = 0xC0C0C0C0
-    lw x19, -12(x0)         # pc = 0x74, x19 = micros
-    lh x20, -4(x0)          # pc = 0x78, x20 = 0xFFFFC0C0
-    lhu x21, -4(x0)         # pc = 0x7C, x21 = 0x0000C0C0
-    lb x22, -4(x0)          # pc = 0x80, x22 = 0xFFFFFFC0
-    lbu x23, -4(x0)         # pc = 0x84, x23 = 0x000000C0
+    lui x1, 0xFEDCC           # pc = 0x1000
+    addi x1, x1, 2712         # pc = 0x1004
+    srli x2, x1, 4            # pc = 0x1008
+    srai x3, x1, 4            # pc = 0x100C
+    xori x4, x3, -1           # pc = 0x1010
+    addi x5, x0, 2            # pc = 0x1014
+    add x6, x5, x4            # pc = 0x1018
+    sub x7, x6, x4            # pc = 0x101C
+    sll x8, x4, x5            # pc = 0x1020
+    ori x9, x8, 7             # pc = 0x1024
+    auipc x10, 0x12345        # pc = 0x1028
+    slt x11, x3, x4           # pc = 0x102C
+    sltu x12, x3, x4          # pc = 0x1030
+    jal x13, 40               # pc = 0x1034
+    addi x15, x0, 10          # pc = 0x1038
+    beq x15, x0, 12           # pc = 0x103C
+    addi x15, x15, -1         # pc = 0x1040
+    jal x16, -8               # pc = 0x1044
+    bltu x3, x4, 8            # pc = 0x1048
+    blt x3, x4, 20            # pc = 0x104C
+    .word 0x00000000          # pc = 0x1050
+    .word 0x00000000          # pc = 0x1054
+    .word 0x00000000          # pc = 0x1058
+    jalr x14, 0(x13)          # pc = 0x105C
+    addi x17, x0, 192         # pc = 0x1060
+    sb x17, -4(x0)            # pc = 0x1064
+    sb x17, -3(x0)            # pc = 0x1068
+    sb x17, -2(x0)            # pc = 0x106C
+    sb x17, -1(x0)            # pc = 0x1070
+    lw x18, -4(x0)            # pc = 0x1074
+    lw x19, -12(x0)           # pc = 0x1078
+    lh x20, -4(x0)            # pc = 0x107C
+    lhu x21, -4(x0)           # pc = 0x1080
+    lb x22, -4(x0)            # pc = 0x1084
+    lbu x23, -4(x0)           # pc = 0x1088
 
-
-
-
-
-
-
-
-
+    addi x1, x0, -1           # pc = 0x108C
+    lui x2, 0x12345           # pc = 0x1090
+    addi x2, x2, 1656         # pc = 0x1094
+    sw x2, 256(x0)            # pc = 0x1098
+    lw x3, 256(x0)            # pc = 0x109C
+    sh x1, 260(x0)            # pc = 0x10A0
+    sh x2, 262(x0)            # pc = 0x10A4
+    lw x4, 260(x0)            # pc = 0x10A8
+    sb x2, 264(x0)            # pc = 0x10AC
+    sb x1, 265(x0)            # pc = 0x10B0
+    lw x5, 264(x0)            # pc = 0x10B4
+    lb x6, 265(x0)            # pc = 0x10B8
+    lbu x7, 265(x0)           # pc = 0x10BC
+    lh x8, 260(x0)            # pc = 0x10C0
+    lhu x9, 260(x0)           # pc = 0x10C4
+    lh x10, 262(x0)           # pc = 0x10C8
+    addi x11, x0, 5           # pc = 0x10CC
+    addi x12, x0, -3          # pc = 0x10D0
+    slti x13, x12, 0          # pc = 0x10D4
+    sltiu x14, x12, 0         # pc = 0x10D8
+    sltiu x15, x11, 6         # pc = 0x10DC
+    andi x16, x2, 255         # pc = 0x10E0
+    slli x17, x11, 4          # pc = 0x10E4
+    and x18, x2, x1           # pc = 0x10E8
+    or x19, x11, x12          # pc = 0x10EC
+    xor x20, x11, x12         # pc = 0x10F0
+    srl x21, x12, x11         # pc = 0x10F4
+    sra x22, x12, x11         # pc = 0x10F8
+    sll x23, x11, x11         # pc = 0x10FC
+    addi x0, x0, 5            # pc = 0x1100
+    addi x24, x0, 0           # pc = 0x1104
+    beq x11, x11, 8           # pc = 0x1108
+    addi x24, x24, 100        # pc = 0x110C
+    beq x11, x12, 8           # pc = 0x1110
+    addi x24, x24, 1          # pc = 0x1114
+    bne x11, x12, 8           # pc = 0x1118
+    addi x24, x24, 100        # pc = 0x111C
+    bne x11, x11, 8           # pc = 0x1120
+    addi x24, x24, 2          # pc = 0x1124
+    blt x12, x11, 8           # pc = 0x1128
+    addi x24, x24, 100        # pc = 0x112C
+    blt x11, x12, 8           # pc = 0x1130
+    addi x24, x24, 4          # pc = 0x1134
+    bge x11, x12, 8           # pc = 0x1138
+    addi x24, x24, 100        # pc = 0x113C
+    bge x12, x11, 8           # pc = 0x1140
+    addi x24, x24, 8          # pc = 0x1144
+    bltu x11, x12, 8          # pc = 0x1148
+    addi x24, x24, 100        # pc = 0x114C
+    bltu x12, x11, 8          # pc = 0x1150
+    addi x24, x24, 16         # pc = 0x1154
+    bgeu x12, x11, 8          # pc = 0x1158
+    addi x24, x24, 100        # pc = 0x115C
+    bgeu x11, x12, 8          # pc = 0x1160
+    addi x24, x24, 32         # pc = 0x1164
+    jal x25, 8                # pc = 0x1168
+    addi x26, x0, 100         # pc = 0x116C
+    auipc x28, 0x0            # pc = 0x1170
+    jalr x29, 12(x28)         # pc = 0x1174
+    addi x30, x0, 100         # pc = 0x1178
+    addi x31, x0, 7           # pc = 0x117C
+    jal x0, 0                 # pc = 0x1180
