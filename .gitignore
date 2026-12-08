@@ -1,2 +1,4 @@
 *.vcd
 *.vvp
+*.log
+top_tb_trace.txt

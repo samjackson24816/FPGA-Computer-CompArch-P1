@@ -1,0 +1,42 @@
+[*]
+[*] GTKWave Analyzer v4.0.0-prealpha (132a086) (w)1999-2022 BSI
+[*] Tue Dec  8 02:37:08 2026
+[*]
+[dumpfile] "/Users/samjackson/Library/CloudStorage/OneDrive-OlinCollegeofEngineering/Classes/CompArch/Project 1/FPGA-Computer-CompArch-P1/top_tb.vcd"
+[dumpfile_mtime] "Tue Dec  8 02:33:18 2026"
+[dumpfile_size] 150928
+[savefile] "/Users/samjackson/Library/CloudStorage/OneDrive-OlinCollegeofEngineering/Classes/CompArch/Project 1/FPGA-Computer-CompArch-P1/simulation_view.gtkw"
+[timestart] 0
+[size] 1333 600
+[pos] -1 -1
+*0.000000 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[treeopen] top_tb.
+[treeopen] top_tb.dut.
+[sst_width] 255
+[signals_width] 185
+[sst_expanded] 1
+[sst_vpaned_height] 251
+@28
+top_tb.dut.clk
+@22
+top_tb.dut.pc[31:0]
+top_tb.dut.instruction[31:0]
+top_tb.dut.alu_a[31:0]
+top_tb.dut.alu_b[31:0]
+top_tb.dut.alu_result[31:0]
+@28
+top_tb.dut.register_write
+@22
+top_tb.dut.rd_data[31:0]
+@28
+top_tb.dut.memory_write
+@22
+top_tb.dut.rs2_data[31:0]
+top_tb.dut.dmem_data_out[31:0]
+@28
+top_tb.dut.pc_select[1:0]
+top_tb.dut.alu_zero
+@25
+top_tb.dut.u_ctrl.state[1:0]
+[pattern_trace] 1
+[pattern_trace] 0

@@ -1,5 +1,5 @@
 // Testbench
-// Program 1 (pc 0x1000-0x1088) and program 2 (pc 0x108C-0x1180) reuse the same registers, so the
+// Program 1 (pc 0x1000-0x1088) and program 2 (pc 0x108C-0x1184) reuse the same registers, so the
 // registers are checked in two phases: when the pc reaches the start of program 2, then when it reaches the final loop
 `timescale 10ns/10ns
 `include "top.sv"
@@ -27,6 +27,33 @@ module top_tb;
             end
         end
     endtask
+
+    // Instruction trace for the report 
+    // start_ns is where it begins in GTKWave. Counting starts at 1 because the first fetch ends before the first negedge.
+    integer trace, cycles = 1, start_ns = 0;
+
+    initial trace = $fopen("top_tb_trace.txt", "w");
+
+    always @(negedge clk) begin
+
+        cycles = cycles + 1;
+
+        if (dut.pc_select != PC_HOLD) begin
+
+            $fwrite(trace, "%6d ns  pc=%h  instr=%h  %0d cycles", start_ns, dut.pc, dut.instruction, cycles);
+            if (dut.memory_write)        $fwrite(trace, "  mem[%h] <= %h", dut.alu_result, dut.rs2_data);
+
+            else if (dut.register_write) $fwrite(trace, "  x%0d <= %h", dut.instruction[11:7], dut.rd_data);
+
+            if (dut.pc_select == PC_ALU_RESULT) $fwrite(trace, "  pc <= %h", {dut.alu_result[31:1], 1'b0});
+
+            $fwrite(trace, "\n");
+
+            cycles = 0;
+            start_ns = ($time + 4) * 10;   // next instruction starts at the next rising edge
+
+        end
+    end
 
     initial begin
         $dumpfile("top_tb.vcd");
@@ -59,8 +86,8 @@ module top_tb;
         check(22, 32'hFFFFFFC0);
         check(23, 32'h000000C0);
         //PHase 2: program 2 (data-memory loads/stores of every size, remaining ALU ops, all six branches taken &
-        // not taken, jal/jalr/auipc, x0 write protection)
-        wait (dut.pc == 32'h00001180);
+        // not taken, jal/jalr/auipc, x0 write protection, fence)
+        wait (dut.pc == 32'h00001184);
         @(negedge clk);
         $display("Program 2 results");
         check(0, 32'h00000000);

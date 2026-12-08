@@ -22,9 +22,12 @@ jobs:
       - name: Run tests
         run: make test
 
-      - name: Upload waveform
+      - name: Upload waveforms, logs and instruction trace
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: alu-waveform
-          path: alu.vcd
+          name: simulation-results
+          path: |
+            *.vcd
+            *.log
+            top_tb_trace.txt

@@ -95,4 +95,5 @@
     jalr x29, 12(x28)         # pc = 0x1174
     addi x30, x0, 100         # pc = 0x1178
     addi x31, x0, 7           # pc = 0x117C
-    jal x0, 0                 # pc = 0x1180
+    fence                     # pc = 0x1180
+    jal x0, 0                 # pc = 0x1184
