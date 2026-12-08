@@ -5,6 +5,11 @@
 `include "riscv_opcodes.sv"
 `include "control_selects.sv"
 
+import alu_operations::*;
+import riscv_opcodes::*;
+import control_selects::*;
+
+
 module control_unit (
     input  logic        clk,
     input  logic        reset,              // synchronous, active high
@@ -20,11 +25,6 @@ module control_unit (
     output logic [2:0]  memory_funct3,
     output logic [1:0]  pc_select           // what the pc becomes: stays, pc + 4, or the ALU result
 );
-
-    import alu_operations::*;
-    import riscv_opcodes::*;
-    import control_selects::*;
-
     // FSM states
     //              Get data            Process data          Return Data           Move if needed
     localparam [1:0] STATE_FETCH = 0, STATE_EXECUTE = 1, STATE_MEMORY_WRITEBACK = 2, STATE_BRANCH_TAKEN = 3;

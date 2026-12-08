@@ -3,6 +3,8 @@
 
 `include "control_selects.sv"
 
+import control_selects::*;
+
 module program_counter #(
     parameter [31:0] RESET_PC = 32'h00001000     // start of instruction memory
 )(
@@ -14,7 +16,6 @@ module program_counter #(
     output logic [31:0] pc_plus_4
 );
 
-    import control_selects::*;
 
     logic [31:0] pc_reg = RESET_PC;
 

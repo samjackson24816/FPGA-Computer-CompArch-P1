@@ -2,12 +2,13 @@
 
 `include "riscv_opcodes.sv"
 
+import riscv_opcodes::*;
+
 module imm_gen(
     input logic [31:0] instruction, // complete 32-bit RISCV instruction
     output logic [31:0] imm_out // extracted immediate (expand to 32 bits)
 );
 
-import riscv_opcodes::*;
 
 // Immediate generator logic
 always_comb begin 

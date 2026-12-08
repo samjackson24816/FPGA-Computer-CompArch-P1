@@ -3,6 +3,7 @@
 // Using 4 bits for the operation code, so there are 16 possible codes
 
 `include "alu_operations.sv"
+import alu_operations::*;
 
 module alu (
     input  logic [31:0] in_alu1, // 32-bit value that is coming in (from reg or pc) to ALU
@@ -11,7 +12,6 @@ module alu (
     output logic [31:0] out_alu // 32-bit result produced by ALU
 );
 
-    import alu_operations::*;
 
     logic signed [31:0] in1_signed;
     logic signed [31:0] in2_signed;

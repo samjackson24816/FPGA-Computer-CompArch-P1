@@ -8,8 +8,12 @@ module top_tb;
 
     logic clk = 0;
     integer errors = 0;
+    logic led;
+    logic red;
+    logic blue;
+    logic green;
 
-    top dut (.clk(clk));
+    top dut (.clk(clk), .led(led), .red(red), .blue(blue), .green(green));
 
     always #4 clk = ~clk;
 

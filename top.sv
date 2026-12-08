@@ -8,13 +8,19 @@
 `include "program_counter.sv"
 `include "control_unit.sv"
 
+import control_selects::*; 
+
+
 module top #(
     parameter IMEM_PREFIX = "rv32i_test"      // instruction memory image: <prefix>0.txt ... <prefix>3.txt
     )(
-    input logic clk
+    input logic clk,
+    output logic led,
+    output logic red,
+    output logic green,
+    output logic blue
 );
 
-    import control_selects::*; // Import constants defined in control_selects
 
     // Signal declarations
     logic [31:0] pc, pc_plus_4;
@@ -118,7 +124,7 @@ module top #(
 
     // Contains separate instruction and data memory interfaces
     memory #(
-        .IMEM_INIT_FILE_PREFIX ("rv32i_test") // choosing which initialization files to load
+        .IMEM_INIT_FILE_PREFIX (IMEM_PREFIX) // choosing which initialization files to load
     ) u_mem (
         .clk           (clk),
         .funct3        (memory_funct3),
@@ -129,10 +135,10 @@ module top #(
         .imem_data_out (instruction),
         .dmem_data_out (dmem_data_out),
         .reset         (mem_reset),
-        .led           (),
-        .red           (),
-        .green         (),
-        .blue          ()
+        .led           (led),
+        .red           (red),
+        .green         (green),
+        .blue          (blue)
     );
 
 endmodule
